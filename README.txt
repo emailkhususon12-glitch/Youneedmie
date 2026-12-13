@@ -31,5 +31,5 @@ iPhone (Safari): buka alamatnya, tap tombol Bagikan, pilih "Tambah ke Layar Utam
 SETELAH TERPASANG
 - Aplikasi bisa dibuka tanpa internet. Data tersimpan di HP itu.
 - Data TIDAK ikut berpindah dari versi lain. Pindahkan lewat Menu > Cadangan data.
-- Jika Anda mengganti index.html, ubah angka versi di sw.js (youneedmie-v1 jadi v2, dst).
+- Jika Anda mengganti index.html, ubah angka versi di sw.js (youneedmie-v2 jadi v3, dst).
 - Jangan hapus data situs/browser, karena catatan ikut terhapus. Buat cadangan rutin.

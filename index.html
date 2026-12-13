@@ -3,14 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Rekap Penjualan You Need Mie</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#e8590c">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="You Need Mie">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{--bg:#fff7ee;--card:#fff;--tx:#2b2118;--mut:#85766a;--pri:#e8590c;--prt:#fff;--ok:#2b9a47;--bad:#d9381e;--bd:#f1e4d3;--chip:#fdeedd;--sh:0 4px 16px rgba(120,70,20,.09);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17130f;--card:#241e17;--tx:#f5ede3;--mut:#ab9d8e;--pri:#ff7a1a;--prt:#1c1007;--ok:#5bd37a;--bad:#ff8a75;--bd:#352c22;--chip:#31281f;--sh:0 4px 16px rgba(0,0,0,.4);color-scheme:dark}}
@@ -148,9 +140,11 @@ function vLaporan(){
 }
 function vRiwayat(){
  const T=filt().slice().sort((a,b)=>b.ts-a.ts);
- const si=T.filter(t=>t.type==='in').reduce((x,t)=>x+t.total,0),so=T.filter(t=>t.type==='out').reduce((x,t)=>x+t.total,0);return pbar()+`<div class="mut" style="padding:0 4px 8px">${T.length} transaksi · masuk <b class="ok">${rp(si)}</b> · keluar <b class="bad">${rp(so)}</b></div><div class="card">`+(T.length?T.map(t=>`<div class="item"><div class="row sp"><div><b class="${t.type==='in'?'ok':'bad'}">${t.type==='in'?'+':'−'}${rp(t.total)}</b> <span class="badge">${t.pay==='qris'?'QRIS':'Cash'}</span><div class="mut">${t.type==='in'?esc(t.items.map(i=>i.qty+'× '+i.name).join(', ')):esc(t.cat+' · '+t.note)}</div><div class="mut">${fmtT(t.ts)}</div></div><div style="display:flex;flex-direction:column;gap:6px">${(!S.pin||ui.owner||Date.now()-t.ts<=FIXMS)?`<button class="sm" data-a="fix" data-id="${t.id}">✏️ Koreksi</button>`:''}${(!S.pin||ui.owner)?`<button class="sm" data-a="del" data-id="${t.id}">${ui.armed==t.id?'Yakin?':'Hapus'}</button>`:''}</div></div></div>`).join(''):'<div class="mut">Belum ada transaksi.</div>')+`</div>`+auditView();
+ const si=T.filter(t=>t.type==='in').reduce((x,t)=>x+t.total,0),so=T.filter(t=>t.type==='out').reduce((x,t)=>x+t.total,0);return pbar()+`<div class="mut" style="padding:0 4px 8px">${T.length} transaksi · masuk <b class="ok">${rp(si)}</b> · keluar <b class="bad">${rp(so)}</b></div><div class="card">`+(T.length?T.map(t=>`<div class="item"><div class="row sp"><div><b class="${t.type==='in'?'ok':'bad'}">${t.type==='in'?'+':'−'}${rp(t.total)}</b> <span class="badge">${t.pay==='qris'?'QRIS':'Cash'}</span><div class="mut">${t.type==='in'?esc(t.items.map(i=>i.qty+'× '+i.name).join(', ')):esc(t.cat+' · '+t.note)}</div><div class="mut">${fmtT(t.ts)}</div></div><div style="display:flex;flex-direction:column;gap:6px">${canFix(t)?`<button class="sm" data-a="fix" data-id="${t.id}">✏️ Koreksi</button>`:''}${(!S.pin||ui.owner)?`<button class="sm" data-a="del" data-id="${t.id}">${ui.armed==t.id?'Yakin?':'Hapus'}</button>`:''}</div></div></div>`).join(''):'<div class="mut">Belum ada transaksi.</div>')+`</div>`+auditView();
 }
 const FIXMS=900000,LOCKMS=300000,OWN=['backup','restore','copybk','saveop','savein','dsk','addsk','amenu','dm','rs','chpin','sm','del'];
+function canFix(t){if(!S.pin||ui.owner)return true;const l=S.fixLim||'none';if(l==='none')return true;if(l==='owner')return false;if(l==='today')return t.ts>=start('today');return Date.now()-t.ts<=(l==='h1'?3600000:900000)}
+function fixCard(){const l=S.fixLim||'none';const o=[['none','Tanpa batas waktu'],['today','Hanya transaksi hari ini'],['h1','Maksimal 1 jam setelah dibuat'],['m15','Maksimal 15 menit setelah dibuat'],['owner','Hanya pemilik (pegawai tidak bisa)']];return `<div class="card"><b>✏️ Pengaturan koreksi</b><div class="mut" style="margin:4px 0 10px">Batas koreksi transaksi oleh pegawai. Pemilik (setelah PIN) selalu bisa. Semua koreksi tercatat di Log koreksi.</div><select id="fl">${o.map(x=>`<option value="${x[0]}" ${l===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>`}
 function isLocked(t){return (t==='stok'||t==='menu')&&S.pin&&!ui.owner}
 function doUnlock(){if(ui.pl===S.pin){ui.owner=true;ui.pl='';ui.last=Date.now();render()}else{ui.pl='';toast('PIN salah')}}
 function vLock(){return `<div class="card" style="text-align:center;padding:26px 16px"><div style="font-size:44px">🔒</div><b style="font-size:17px">Khusus Pemilik</b><div class="mut" style="margin:6px 0 14px">Masukkan PIN untuk membuka ${ui.tab==='stok'?'Stok':'Menu'}.</div><input id="pl" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" value="${esc(ui.pl||'')}" style="text-align:center;font-size:20px;letter-spacing:6px"><div style="height:10px"></div><button class="pri" data-a="unlock">Buka</button></div>`}
@@ -211,7 +205,7 @@ function vMenu(){
  let h=Object.keys(TL).map(k=>`<div class="card"><b>${TL[k]}</b>`+(S[k].map(m=>`<div class="item row" style="flex-wrap:wrap"><input style="flex:1;min-width:0" data-name="${k}:${m.id}" value="${esc(m.name)}"><input style="width:100px" inputmode="numeric" data-price="${k}:${m.id}" data-rp="1" value="${fd(m.price)}"><button class="sm" data-a="dm" data-id="${k}:${m.id}">${ui.armed==='m'+k+m.id?'Yakin?':'✕'}</button>${k==='drk'?cupSel(m):''}</div>`).join('')||'<div class="mut">Kosong</div>')+`</div>`).join('');
  h+=`<div class="card"><b>Paket hemat (mie + Es Teh)</b><label>Harga paket (Rp)</label><input inputmode="numeric" data-paket="1" data-rp="1" value="${fd(S.paket.price)}"></div>
  <div class="card"><b>Tambah item baru</b><label>Jenis</label><select id="nt">${Object.keys(TL).map(k=>`<option value="${k}" ${ui.nt===k?'selected':''}>${TL[k]}</option>`).join('')}</select><label>Nama</label><input id="nm" value="${esc(ui.nm)}" placeholder="mis. Indomie Rendang"><label>Harga (Rp)</label><input id="np" inputmode="numeric" data-rp="1" value="${fd(ui.np)}" placeholder="8000"><div style="height:10px"></div><button class="pri" data-a="amenu">Tambah</button></div>
- ${backupCard()}${resetCard()}
+ ${fixCard()}${backupCard()}${resetCard()}
  <div class="mut" style="padding:0 4px">Data tersimpan di browser HP ini. Jangan hapus data browser agar catatan tidak hilang.</div>`;
  return h;
 }
@@ -231,6 +225,7 @@ $app.addEventListener('change',e=>{const t=e.target;
  if(t.id==='nt')ui.nt=t.value;
  if(t.dataset.name){const[k,id]=t.dataset.name.split(':');const m=S[k].find(x=>x.id==id);const n=t.value.trim();if(m&&n){m.name=n;save();toast('Nama diperbarui')}else render()}
  if(t.dataset.sn){const m=S.stk.find(x=>x.id==t.dataset.sn),n=t.value.trim();if(m&&n){m.name=n;save();toast('Nama diperbarui')}else render()}
+ if(t.id==='fl'){S.fixLim=t.value;save();toast('Pengaturan koreksi disimpan');return}
  if(t.dataset.date){ui.date=t.value;ui.period=t.value?'date':'today';render();return}
  if(t.dataset.cup!==undefined){const d=S.drk.find(x=>x.id==t.dataset.cup);if(d){d.cup=t.value;save();toast('Cup diperbarui')}}
  if(t.dataset.smin){const m=S.stk.find(x=>x.id==t.dataset.smin);if(m){m.min=num(t.value);save();toast('Batas minimum diperbarui')}}
@@ -298,7 +293,7 @@ $app.addEventListener('click',e=>{
  }
  else if(a==='fix'){
   const t=S.tx.find(x=>x.id==id);if(!t)return;
-  if(S.pin&&!ui.owner&&Date.now()-t.ts>FIXMS)return toast('Sudah lewat 15 menit. Hubungi pemilik.');
+  if(!canFix(t))return toast('Koreksi ini hanya bisa dilakukan pemilik.');
   ui.fix={id:t.id,type:t.type};ui.tab='catat';
   if(t.type==='in'){ui.mode='jual';ui.cart=t.items.map(rebuild);ui.pay=t.pay}
   else{ui.mode='keluar';ui.exp={note:t.note==='-'?'':t.note,amt:String(t.total),cat:t.cat,pay:t.pay}}

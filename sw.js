@@ -1,6 +1,6 @@
 // Service worker: aplikasi tetap bisa dibuka tanpa internet.
 // Ubah angka versi (V) setiap kali Anda mengganti file index.html agar HP mengambil versi terbaru.
-const V = 'youneedmie-v1';
+const V = 'youneedmie-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
