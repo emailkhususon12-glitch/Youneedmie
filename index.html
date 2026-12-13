@@ -93,7 +93,7 @@ const ch=(on,a,id,t)=>`<button class="${on?'on':''}" data-a="${a}" data-id="${id
 function unit(){const b=ui.b,m=S.mie.find(x=>x.id==b.mie);if(!m)return 0;return (b.paket?S.paket.price:m.price)+S.top.filter(t=>b.tops.includes(t.id)).reduce((x,t)=>x+t.price,0)}
 
 function vCatat(){
- let h=`${fixBanner()}<div class="seg"><button data-a="mode" data-v="jual" class="${ui.mode==='jual'?'on':''}">Penjualan</button><button data-a="mode" data-v="keluar" class="${ui.mode==='keluar'?'on':''}">Pengeluaran</button></div>`;
+ let h=`${fixBanner()}${stockGlance()}<div class="seg"><button data-a="mode" data-v="jual" class="${ui.mode==='jual'?'on':''}">Penjualan</button><button data-a="mode" data-v="keluar" class="${ui.mode==='keluar'?'on':''}">Pengeluaran</button></div>`;
  if(ui.mode==='jual'){
   const b=ui.b,u=unit();
   h+=`<div class="card"><b>1. Pilih varian mie</b>${(b.paket||b.tops.length)&&!b.mie?' <span class="bad" style="font-size:13px">← wajib dipilih</span>':''}<div class="chips" style="margin-top:8px">${S.mie.map(m=>ch(b.mie==m.id,'pm',m.id,esc(m.name)+' <span class="mut">'+rp(m.price)+'</span>')).join('')||'<span class="mut">Tambah varian di tab Menu</span>'}</div>
@@ -143,13 +143,13 @@ function vRiwayat(){
  const si=T.filter(t=>t.type==='in').reduce((x,t)=>x+t.total,0),so=T.filter(t=>t.type==='out').reduce((x,t)=>x+t.total,0);return pbar()+ownerRow()+`<div class="mut" style="padding:0 4px 8px">${T.length} transaksi · masuk <b class="ok">${rp(si)}</b> · keluar <b class="bad">${rp(so)}</b></div><div class="card">`+(T.length?T.map(t=>`<div class="item"><div class="row sp"><div><b class="${t.type==='in'?'ok':'bad'}">${t.type==='in'?'+':'−'}${rp(t.total)}</b> <span class="badge">${t.pay==='qris'?'QRIS':'Cash'}</span><div class="mut">${t.type==='in'?esc(t.items.map(i=>i.qty+'× '+i.name).join(', ')):esc(t.cat+' · '+t.note)}</div><div class="mut">${fmtT(t.ts)}</div></div><div style="display:flex;flex-direction:column;gap:6px">${canFix(t)?`<button class="sm" data-a="fix" data-id="${t.id}">✏️ Koreksi</button>`:''}${(!S.pin||ui.owner)?`<button class="sm" data-a="del" data-id="${t.id}">${ui.armed==t.id?'Yakin?':'Hapus'}</button>`:''}</div></div></div>`).join(''):'<div class="mut">Belum ada transaksi.</div>')+`</div>`+auditView();
 }
 const FIXMS=900000,LOCKMS=300000,OWN=['backup','restore','copybk','saveop','savein','dsk','addsk','amenu','dm','rs','chpin','sm','del'];
-function ownerRow(){
+function ownerRow(m){m=m||'menghapus transaksi';
  if(!S.pin)return '<div class="mut" style="padding:0 4px 8px">ℹ️ Buat PIN pemilik di tab Menu agar hanya Anda yang bisa menghapus transaksi.</div>';
  if(ui.owner)return '<div class="mut" style="padding:0 4px 8px">🔓 Mode pemilik aktif: tombol Hapus tersedia di tiap transaksi.</div>';
- return `<div class="card"><b>🔒 Mode karyawan</b><div class="mut" style="margin:4px 0 8px">Masukkan PIN pemilik untuk menghapus transaksi.</div><div class="row"><input id="pl" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" value="${esc(ui.pl||'')}"><button class="on" data-a="unlock" style="flex-shrink:0">Buka</button></div></div>`}
+ return `<div class="card"><b>🔒 Mode karyawan</b><div class="mut" style="margin:4px 0 8px">Masukkan PIN pemilik untuk ${m}.</div><div class="row"><input id="pl" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" value="${esc(ui.pl||'')}"><button class="on" data-a="unlock" style="flex-shrink:0">Buka</button></div></div>`}
 function canFix(t){if(!S.pin||ui.owner)return true;const l=S.fixLim||'none';if(l==='none')return true;if(l==='owner')return false;if(l==='today')return t.ts>=start('today');return Date.now()-t.ts<=(l==='h1'?3600000:900000)}
 function fixCard(){const l=S.fixLim||'none';const o=[['none','Tanpa batas waktu'],['today','Hanya transaksi hari ini'],['h1','Maksimal 1 jam setelah dibuat'],['m15','Maksimal 15 menit setelah dibuat'],['owner','Hanya pemilik (pegawai tidak bisa)']];return `<div class="card"><b>✏️ Pengaturan koreksi</b><div class="mut" style="margin:4px 0 10px">Batas koreksi transaksi oleh pegawai. Pemilik (setelah PIN) selalu bisa. Semua koreksi tercatat di Log koreksi.</div><select id="fl">${o.map(x=>`<option value="${x[0]}" ${l===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>`}
-function isLocked(t){return (t==='stok'||t==='menu')&&S.pin&&!ui.owner}
+function isLocked(t){return t==='menu'&&S.pin&&!ui.owner}
 function doUnlock(){if(ui.pl===S.pin){ui.owner=true;ui.pl='';ui.last=Date.now();render()}else{ui.pl='';toast('PIN salah')}}
 function vLock(){return `<div class="card" style="text-align:center;padding:26px 16px"><div style="font-size:44px">🔒</div><b style="font-size:17px">Khusus Pemilik</b><div class="mut" style="margin:6px 0 14px">Masukkan PIN untuk membuka ${ui.tab==='stok'?'Stok':'Menu'}.</div><input id="pl" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" value="${esc(ui.pl||'')}" style="text-align:center;font-size:20px;letter-spacing:6px"><div style="height:10px"></div><button class="pri" data-a="unlock">Buka</button></div>`}
 function rebuild(l){
@@ -181,7 +181,17 @@ function applyUse(items){
 }
 function lowTxt(){const lw=S.stk.filter(i=>i.ok&&i.qty<=i.min);return lw.length?'<div class="hl" style="margin-top:12px;opacity:1;background:rgba(0,0,0,.18);padding:6px 10px;border-radius:10px">⚠️ Stok menipis: '+lw.map(i=>esc(i.name)).join(', ')+'</div>':''}
 function cupSel(m){return `<select style="flex-basis:100%" data-cup="${m.id}"><option value="">Cup: tanpa</option>${S.stk.filter(i=>!i.mid&&!i.tid).map(i=>`<option value="${i.id}" ${m.cup==i.id?'selected':''}>Cup: ${esc(i.name)}</option>`).join('')}</select>`}
+function stkCls(i){return i.ok||i.qty>0?(i.qty<=i.min?'bad':'ok'):''}
+function stockGlance(){
+ const low=S.stk.filter(i=>i.ok&&i.qty<=i.min),open=ui.sg;
+ let h=`<button data-a="sg" style="width:100%;margin-bottom:10px;text-align:left;display:flex;justify-content:space-between;align-items:center"><span>📦 Sisa stok${low.length?' · <b class="bad">'+low.length+' menipis</b>':''}</span><span>${open?'▲':'▼'}</span></button>`;
+ if(open)h+=`<div class="card"><div class="grid2">${S.stk.map(i=>`<div class="row sp" style="gap:6px"><span style="font-size:13px">${esc(i.name)}</span><b class="${stkCls(i)}" style="font-size:17px">${i.qty}</b></div>`).join('')}</div></div>`;
+ return h}
+function vStokView(){
+ const low=S.stk.filter(i=>i.ok&&i.qty<=i.min);
+ return ownerRow('mengisi opname atau mengubah stok')+(low.length?`<div class="card" style="border-color:var(--bad)"><b class="bad">⚠️ Stok menipis</b><div class="mut" style="margin-top:4px">${low.map(i=>esc(i.name)+' ('+i.qty+')').join(', ')}</div></div>`:'')+`<div class="card"><b>📦 Sisa stok</b><div class="mut" style="margin:4px 0 6px">Hanya untuk dilihat. Stok berkurang otomatis saat ada penjualan.</div>`+S.stk.map(i=>`<div class="item row sp"><span>${esc(i.name)}</span><span><span class="sn ${stkCls(i)}" style="font-size:22px">${i.qty}</span> <span class="mut">${esc(i.unit)}</span></span></div>`).join('')+`</div>`}
 function vStok(){
+ if(S.pin&&!ui.owner)return vStokView();
  const m=ui.sm,low=S.stk.filter(i=>i.ok&&i.qty<=i.min);
  let h=`<div class="seg">${[['opname','Opname'],['in','Masuk'],['log','Riwayat'],['atur','Atur']].map(x=>`<button data-a="sm" data-v="${x[0]}" class="${m===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
  if(m==='opname'||m==='in'){
@@ -304,6 +314,7 @@ $app.addEventListener('click',e=>{
   return toast('Ubah datanya, lalu simpan');
  }
  else if(a==='cancelfix'){ui.fix=null;ui.cart=[];ui.exp={note:'',amt:'',cat:'Bahan baku',pay:'cash'}}
+ else if(a==='sg')ui.sg=!ui.sg;
  else if(a==='sm')ui.sm=v;
  else if(a==='saveop'){
   const E=S.stk.filter(i=>String(ui.cnt[i.id]||'').trim()!=='');if(!E.length)return toast('Isi minimal satu hitungan');
