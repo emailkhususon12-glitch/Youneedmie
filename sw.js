@@ -1,10 +1,15 @@
 // Service worker: aplikasi tetap bisa dibuka tanpa internet.
-// Ubah angka versi (V) setiap kali Anda mengganti file index.html agar HP mengambil versi terbaru.
-const V = 'youneedmie-v3';
+// PENTING: setiap kali Anda mengganti index.html, naikkan angka versi di bawah (v5 jadi v6, dst)
+// agar HP mengenali ada pembaruan.
+const V = 'youneedmie-v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(V)
+      .then(c => Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).then(r => c.put(f, r)))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', e => {
@@ -15,12 +20,12 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Online: ambil versi terbaru dari server. Offline: pakai salinan tersimpan.
+// Online: selalu ambil versi terbaru dari server (tanpa cache browser). Offline: pakai salinan tersimpan.
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(r)
+    fetch(r, { cache: 'no-store' })
       .then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(r, copy)); }
         return res;
