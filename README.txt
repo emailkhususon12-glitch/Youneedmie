@@ -2,7 +2,7 @@
 CARA MEMPERBARUI APLIKASI (SETELAH ADA VERSI BARU)
 1. Ekstrak ZIP versi baru. Upload SEMUA file ke repositori GitHub dan timpa yang lama
    (pastikan index.html dan sw.js ada di halaman utama repositori, bukan di dalam folder lain).
-2. Pastikan angka versi di sw.js sudah naik dibanding yang lama (misal youneedmie-v8 jadi v9).
+2. Pastikan angka versi di sw.js sudah naik dibanding yang lama (misal youneedmie-v9 jadi v10).
    Kalau angkanya sama dengan yang lama, HP menganggap tidak ada pembaruan.
 3. Tunggu 1-2 menit sampai GitHub Pages selesai (lihat tab Actions, tanda centang hijau).
 4. Di HP: buka aplikasinya (harus ada internet). Beberapa detik kemudian muncul tombol
@@ -38,3 +38,7 @@ MODAL AWAL (UANG KEMBALIAN)
 Di tab Catat pilih "💼 Modal", isi jumlah uang tunai yang dibawa saat buka, lalu Simpan Modal.
 Modal tidak dihitung sebagai pemasukan atau laba, tapi ikut dalam perkiraan uang tunai di laci
 (Laporan) dan file Excel.
+
+SETORAN / AMBIL UANG
+Di tab Catat pilih "💸 Setor" (butuh PIN pemilik), isi jumlah uang tunai yang diambil dari laci.
+Setoran bukan pengeluaran dan tidak mengurangi laba, tapi mengurangi perkiraan uang tunai di laci.

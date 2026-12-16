@@ -59,6 +59,7 @@ label{font-size:13px;font-weight:600;color:var(--mut);display:block;margin:10px 
 .pkt.on{background:linear-gradient(135deg,#ff8a2b,#d9480f);border:2px solid transparent;color:#fff;box-shadow:0 5px 14px rgba(232,89,12,.35)}
 .pkt.on small{color:rgba(255,255,255,.92)}.pkt.on .pp{background:#fff;color:#d9480f}
 textarea{font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);outline:none}
+.seg.m4{flex-wrap:wrap}.seg.m4 button{flex:1 1 45%}
 .sn{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.5px}
 .cl{padding:9px 0;border-bottom:1px solid var(--bd)}.cl:last-child{border:0}
 </style>
@@ -84,7 +85,7 @@ function syncStk(){
  const rk=i=>i.mid?0:i.tid?1:2;S.stk.sort((a,b)=>rk(a)-rk(b)||a.name.localeCompare(b.name,'id',{sensitivity:'base'}));
 }
 syncStk();
-let ui={tab:'catat',mode:'jual',period:'today',b:{mie:null,tops:[],paket:false,qty:1,drks:[]},cart:[],pay:'cash',exp:{note:'',amt:'',cat:'Bahan baku',pay:'cash'},armed:null,cap:{amt:'',note:''},owner:false,last:0,pl:'',sm:'opname',cnt:{},inn:{},toast:'',nt:'mie',nm:'',np:''};
+let ui={tab:'catat',mode:'jual',period:'today',b:{mie:null,tops:[],paket:false,qty:1,drks:[]},cart:[],pay:'cash',exp:{note:'',amt:'',cat:'Bahan baku',pay:'cash'},armed:null,cap:{amt:'',note:''},wd:{amt:'',note:''},owner:false,last:0,pl:'',sm:'opname',cnt:{},inn:{},toast:'',nt:'mie',nm:'',np:''};
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>parseInt(String(v).replace(/\D/g,''))||0;
@@ -101,7 +102,7 @@ const ch=(on,a,id,t)=>`<button class="${on?'on':''}" data-a="${a}" data-id="${id
 function unit(){const b=ui.b,m=S.mie.find(x=>x.id==b.mie);if(!m)return 0;return (b.paket?S.paket.price:m.price)+S.top.filter(t=>b.tops.includes(t.id)).reduce((x,t)=>x+t.price,0)}
 
 function vCatat(){
- let h=`${fixBanner()}${stockGlance()}<div class="seg"><button data-a="mode" data-v="jual" class="${ui.mode==='jual'?'on':''}">Penjualan</button><button data-a="mode" data-v="keluar" class="${ui.mode==='keluar'?'on':''}">Pengeluaran</button><button data-a="mode" data-v="modal" class="${ui.mode==='modal'?'on':''}">💼 Modal</button></div>`;
+ let h=`${fixBanner()}${stockGlance()}<div class="seg m4"><button data-a="mode" data-v="jual" class="${ui.mode==='jual'?'on':''}">Penjualan</button><button data-a="mode" data-v="keluar" class="${ui.mode==='keluar'?'on':''}">Pengeluaran</button><button data-a="mode" data-v="modal" class="${ui.mode==='modal'?'on':''}">💼 Modal</button><button data-a="mode" data-v="setor" class="${ui.mode==='setor'?'on':''}">📤 Setoran</button></div>`;
  if(ui.mode==='jual'){
   const b=ui.b,u=unit();
   h+=`<div class="card"><b>1. Pilih varian mie</b>${(b.paket||b.tops.length)&&!b.mie?' <span class="bad" style="font-size:13px">← wajib dipilih</span>':''}<div class="chips" style="margin-top:8px">${S.mie.map(m=>ch(b.mie==m.id,'pm',m.id,esc(m.name)+' <span class="mut">'+rp(m.price)+'</span>')).join('')||'<span class="mut">Tambah varian di tab Menu</span>'}</div>
@@ -114,6 +115,8 @@ function vCatat(){
   h+=`<div class="card"><b>Pesanan</b>`+(ui.cart.length?ui.cart.map(l=>`<div class="cl row sp"><div style="flex:1"><div>${esc(l.name)}</div><div class="mut">${rp(l.price)}</div></div><div class="qty"><button data-a="cd" data-id="${l.k}">−</button><b>${l.qty}</b><button data-a="ci" data-id="${l.k}">+</button></div></div>`).join(''):'<div class="mut" style="margin-top:6px">Belum ada item.</div>')+`<div class="row sp" style="margin-top:10px"><span class="mut">Total</span><span class="big">${rp(tot)}</span></div><label>Pembayaran</label>${payBtn(ui.pay,'pay')}<button class="pri" data-a="savesale">Simpan Penjualan</button></div>`;
  } else if(ui.mode==='modal'){
   h+=`<div class="card"><b>💼 Modal awal</b><div class="mut" style="margin:4px 0 6px">Uang tunai yang dibawa untuk kembalian dan belanja kecil. Tidak dihitung sebagai pemasukan atau laba.</div><label>Jumlah modal (Rp)</label><input id="ca" inputmode="numeric" data-rp="1" value="${fd(ui.cap.amt)}" placeholder="0"><label>Keterangan (opsional)</label><input id="cn" value="${esc(ui.cap.note)}" placeholder="Modal awal hari ini"><div style="height:10px"></div><button class="pri" data-a="savecap">Simpan Modal</button></div>`;
+ } else if(ui.mode==='setor'){
+  h+=(S.pin&&!ui.owner)?ownerRow('mencatat setoran'):`<div class="card"><b>📤 Setoran / ambil uang</b><div class="mut" style="margin:4px 0 6px">Uang tunai yang Anda ambil dari laci (setor hasil atau keperluan lain). Bukan pengeluaran dan tidak mengurangi laba; hanya mengurangi perkiraan uang di laci.</div><label>Jumlah (Rp)</label><input id="wa" inputmode="numeric" data-rp="1" value="${fd(ui.wd.amt)}" placeholder="0"><label>Keterangan (opsional)</label><input id="wn" value="${esc(ui.wd.note)}" placeholder="Setor hasil jualan"><div style="height:10px"></div><button class="pri" data-a="savewd">Simpan Setoran</button></div>`;
  } else {
   const base=['Air galon','Es batu','Gas','Stok Indomie','Stok topping','Plastik/kemasan'];
   const past=[...new Set(S.tx.filter(t=>t.type==='out').sort((a,b)=>b.ts-a.ts).map(t=>t.note).filter(n=>n&&n!=='-'))];
@@ -138,7 +141,7 @@ function rank(title,o){
  return `<div class="card"><div class="row sp"><b>${title}</b><span class="mut">${t} porsi</span></div>`+(e.length?e.map((x,i)=>`<div class="item"><div class="row sp"><span>${i+1}. ${esc(x[0])}</span><b>${x[1]}</b></div><div class="bar"><i style="width:${x[1]/mx*100}%"></i></div></div>`).join(''):'<div class="mut" style="margin-top:6px">Belum ada data.</div>')+`</div>`;
 }
 function vLaporan(){
- const T=filt(),ins=T.filter(t=>t.type==='in'),outs=T.filter(t=>t.type==='out'),caps=T.filter(t=>t.type==='cap'),pcap=caps.reduce((x,t)=>x+t.total,0);
+ const T=filt(),ins=T.filter(t=>t.type==='in'),outs=T.filter(t=>t.type==='out'),caps=T.filter(t=>t.type==='cap'),pcap=caps.reduce((x,t)=>x+t.total,0),pwd=T.filter(t=>t.type==='wd').reduce((x,t)=>x+t.total,0);
  const sum=a=>a.reduce((x,t)=>x+t.total,0),pin=sum(ins),pout=sum(outs),lab=pin-pout;
  const by=(a,p)=>sum(a.filter(t=>t.pay===p));
  const M={},P={},D={};
@@ -146,18 +149,18 @@ function vLaporan(){
  return pbar()+`<div class="card hero2"><div class="mut">Laba bersih</div><div class="big ${lab>=0?'ok':'bad'}">${rp(lab)}</div>
  <div class="grid2" style="margin-top:10px"><div><div class="mut">Pemasukan</div><b class="ok">${rp(pin)}</b></div><div><div class="mut">Pengeluaran</div><b class="bad">${rp(pout)}</b></div></div></div>
  <div class="card"><b>Metode pembayaran</b><div class="grid2" style="margin-top:8px"><div><div class="mut">Pemasukan Cash</div>${rp(by(ins,'cash'))}</div><div><div class="mut">Pemasukan QRIS</div>${rp(by(ins,'qris'))}</div><div><div class="mut">Keluar Cash</div>${rp(by(outs,'cash'))}</div><div><div class="mut">Keluar QRIS</div>${rp(by(outs,'qris'))}</div></div>
- <div class="mut" style="margin-top:8px">💼 Modal awal: <b>${rp(pcap)}</b></div><div class="mut" style="margin-top:6px">Uang tunai di laci (perkiraan): <b>${rp(pcap+by(ins,'cash')-by(outs,'cash'))}</b></div><div class="mut" style="margin-top:4px;font-size:12px">= modal + penjualan cash − pengeluaran cash</div></div>`+rank('🍜 Mie terlaris',M)+rank('🧀 Topping terlaris',P)+rank('🥤 Minuman terlaris',D);
+ <div class="mut" style="margin-top:8px">💼 Modal awal: <b>${rp(pcap)}</b></div><div class="mut" style="margin-top:6px">📤 Setoran / ambil uang: <b>${rp(pwd)}</b></div><div class="mut" style="margin-top:6px">Uang tunai di laci (perkiraan): <b>${rp(pcap+by(ins,'cash')-by(outs,'cash')-pwd)}</b></div><div class="mut" style="margin-top:4px;font-size:12px">= modal + penjualan cash − pengeluaran cash − setoran</div></div>`+rank('🍜 Mie terlaris',M)+rank('🧀 Topping terlaris',P)+rank('🥤 Minuman terlaris',D);
 }
 function vRiwayat(){
  const T=filt().slice().sort((a,b)=>b.ts-a.ts);
- const si=T.filter(t=>t.type==='in').reduce((x,t)=>x+t.total,0),so=T.filter(t=>t.type==='out').reduce((x,t)=>x+t.total,0);return pbar()+ownerRow()+`<div class="mut" style="padding:0 4px 8px">${T.length} transaksi · masuk <b class="ok">${rp(si)}</b> · keluar <b class="bad">${rp(so)}</b></div>${(!S.pin||ui.owner)?'<button class="pri" style="margin-bottom:12px" data-a="xlsx">📊 Ekspor ke Excel (periode ini)</button>':''}<div class="card">`+(T.length?T.map(t=>`<div class="item"><div class="row sp"><div><b class="${t.type==='out'?'bad':'ok'}">${t.type==='out'?'−':'+'}${rp(t.total)}</b> <span class="badge">${t.pay==='qris'?'QRIS':'Cash'}</span><div class="mut">${t.type==='in'?esc(t.items.map(i=>i.qty+'× '+i.name).join(', ')):t.type==='cap'?'💼 '+esc(t.note):esc(t.cat+' · '+t.note)}</div><div class="mut">${fmtT(t.ts)}</div></div><div style="display:flex;flex-direction:column;gap:6px">${canFix(t)?`<button class="sm" data-a="fix" data-id="${t.id}">✏️ Koreksi</button>`:''}${(!S.pin||ui.owner)?`<button class="sm" data-a="del" data-id="${t.id}">${ui.armed==t.id?'Yakin?':'Hapus'}</button>`:''}</div></div></div>`).join(''):'<div class="mut">Belum ada transaksi.</div>')+`</div>`+auditView();
+ const si=T.filter(t=>t.type==='in').reduce((x,t)=>x+t.total,0),so=T.filter(t=>t.type==='out').reduce((x,t)=>x+t.total,0);return pbar()+ownerRow()+`<div class="mut" style="padding:0 4px 8px">${T.length} transaksi · masuk <b class="ok">${rp(si)}</b> · keluar <b class="bad">${rp(so)}</b></div>${(!S.pin||ui.owner)?'<button class="pri" style="margin-bottom:12px" data-a="xlsx">📊 Ekspor ke Excel (periode ini)</button>':''}<div class="card">`+(T.length?T.map(t=>`<div class="item"><div class="row sp"><div><b class="${t.type==='out'?'bad':t.type==='wd'?'':'ok'}">${t.type==='out'||t.type==='wd'?'−':'+'}${rp(t.total)}</b> <span class="badge">${t.pay==='qris'?'QRIS':'Cash'}</span><div class="mut">${t.type==='in'?esc(t.items.map(i=>i.qty+'× '+i.name).join(', ')):t.type==='cap'?'💼 '+esc(t.note):t.type==='wd'?'📤 '+esc(t.note):esc(t.cat+' · '+t.note)}</div><div class="mut">${fmtT(t.ts)}</div></div><div style="display:flex;flex-direction:column;gap:6px">${canFix(t)?`<button class="sm" data-a="fix" data-id="${t.id}">✏️ Koreksi</button>`:''}${(!S.pin||ui.owner)?`<button class="sm" data-a="del" data-id="${t.id}">${ui.armed==t.id?'Yakin?':'Hapus'}</button>`:''}</div></div></div>`).join(''):'<div class="mut">Belum ada transaksi.</div>')+`</div>`+auditView();
 }
-const APP_VER='8',FIXMS=900000,LOCKMS=300000,OWN=['xlsx','backup','restore','copybk','saveop','savein','dsk','addsk','amenu','dm','rs','chpin','sm','del'];
+const APP_VER='9',FIXMS=900000,LOCKMS=300000,OWN=['savewd','xlsx','backup','restore','copybk','saveop','savein','dsk','addsk','amenu','dm','rs','chpin','sm','del'];
 function ownerRow(m){m=m||'menghapus transaksi';
  if(!S.pin)return '<div class="mut" style="padding:0 4px 8px">ℹ️ Buat PIN pemilik di tab Menu agar hanya Anda yang bisa menghapus transaksi.</div>';
  if(ui.owner)return '<div class="mut" style="padding:0 4px 8px">🔓 Mode pemilik aktif: tombol Hapus tersedia di tiap transaksi.</div>';
  return `<div class="card"><b>🔒 Mode karyawan</b><div class="mut" style="margin:4px 0 8px">Masukkan PIN pemilik untuk ${m}.</div><div class="row"><input id="pl" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" value="${esc(ui.pl||'')}"><button class="on" data-a="unlock" style="flex-shrink:0">Buka</button></div></div>`}
-function canFix(t){if(!S.pin||ui.owner)return true;const l=S.fixLim||'none';if(l==='none')return true;if(l==='owner')return false;if(l==='today')return t.ts>=start('today');return Date.now()-t.ts<=(l==='h1'?3600000:900000)}
+function canFix(t){if(!S.pin||ui.owner)return true;if(t.type==='cap'||t.type==='wd')return false;const l=S.fixLim||'none';if(l==='none')return true;if(l==='owner')return false;if(l==='today')return t.ts>=start('today');return Date.now()-t.ts<=(l==='h1'?3600000:900000)}
 function fixCard(){const l=S.fixLim||'none';const o=[['none','Tanpa batas waktu'],['today','Hanya transaksi hari ini'],['h1','Maksimal 1 jam setelah dibuat'],['m15','Maksimal 15 menit setelah dibuat'],['owner','Hanya pemilik (pegawai tidak bisa)']];return `<div class="card"><b>✏️ Pengaturan koreksi</b><div class="mut" style="margin:4px 0 10px">Batas koreksi transaksi oleh pegawai. Pemilik (setelah PIN) selalu bisa. Semua koreksi tercatat di Log koreksi.</div><select id="fl">${o.map(x=>`<option value="${x[0]}" ${l===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>`}
 function isLocked(t){return t==='menu'&&S.pin&&!ui.owner}
 function doUnlock(){if(ui.pl===S.pin){ui.owner=true;ui.pl='';ui.last=Date.now();render()}else{ui.pl='';toast('PIN salah')}}
@@ -175,7 +178,7 @@ function takeOld(type){
  return o||null}
 function finishFix(o,n){if(!o)return;S.audit.push({ts:Date.now(),type:o.type,at:o.ts,was:o.total,now:n,by:S.pin?(ui.owner?'pemilik':'karyawan'):'-'});ui.fix=null}
 function fixBanner(){if(!ui.fix)return '';const t=S.tx.find(x=>x.id==ui.fix.id);return `<div class="card" style="border-color:var(--pri)"><b>✏️ Mode koreksi</b><div class="mut" style="margin:4px 0 10px">Mengoreksi transaksi ${t?fmtT(t.ts)+' ('+rp(t.total)+')':''}. Ubah datanya lalu simpan; transaksi lama akan diganti.</div><button class="sm" data-a="cancelfix">Batal koreksi</button></div>`}
-function auditView(){if(S.pin&&!ui.owner)return '';const A=S.audit.slice(-15).reverse();if(!A.length)return '';return `<div class="card"><b>📝 Log koreksi dan penghapusan</b><div class="mut" style="margin:4px 0">Transaksi yang diperbaiki atau dihapus (hanya terlihat pemilik)</div>${A.map(a=>`<div class="item"><div class="row sp"><span>${a.type==='in'?'Penjualan':a.type==='cap'?'Modal awal':'Pengeluaran'} ${fmtT(a.at)}</span><span class="badge">${a.by}</span></div><div class="mut">${a.act==='hapus'?rp(a.was)+' → dihapus · '+fmtT(a.ts):rp(a.was)+' → '+rp(a.now)+' · dikoreksi '+fmtT(a.ts)}</div></div>`).join('')}</div>`}
+function auditView(){if(S.pin&&!ui.owner)return '';const A=S.audit.slice(-15).reverse();if(!A.length)return '';return `<div class="card"><b>📝 Log koreksi dan penghapusan</b><div class="mut" style="margin:4px 0">Transaksi yang diperbaiki atau dihapus (hanya terlihat pemilik)</div>${A.map(a=>`<div class="item"><div class="row sp"><span>${a.type==='in'?'Penjualan':a.type==='cap'?'Modal awal':a.type==='wd'?'Setoran':'Pengeluaran'} ${fmtT(a.at)}</span><span class="badge">${a.by}</span></div><div class="mut">${a.act==='hapus'?rp(a.was)+' → dihapus · '+fmtT(a.ts):rp(a.was)+' → '+rp(a.now)+' · dikoreksi '+fmtT(a.ts)}</div></div>`).join('')}</div>`}
 function fsk(id,kw){return S.stk.find(i=>i.id==id&&!i.mid&&!i.tid)||S.stk.find(i=>!i.mid&&!i.tid&&i.name.toLowerCase().includes(kw))}
 function applyUse(items){
  const u={},add=(sid,n)=>{if(sid!=null&&n)u[sid]=(u[sid]||0)+n};
@@ -239,17 +242,17 @@ function xlsxData(){
  const dn=ts=>{const d=new Date(ts);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000+25569};
  const tn=ts=>{const d=new Date(ts);return (d.getHours()*3600+d.getMinutes()*60+d.getSeconds())/86400};
  const hd=a=>a.map(x=>[x,1]),PY=p=>p==='qris'?'QRIS':'Cash';
- const ins=T.filter(t=>t.type==='in'),outs=T.filter(t=>t.type==='out'),caps=T.filter(t=>t.type==='cap'),sum=a=>a.reduce((x,t)=>x+t.total,0);
+ const ins=T.filter(t=>t.type==='in'),outs=T.filter(t=>t.type==='out'),caps=T.filter(t=>t.type==='cap'),wds=T.filter(t=>t.type==='wd'),sum=a=>a.reduce((x,t)=>x+t.total,0);
  const pin=sum(ins),pout=sum(outs),cq=(a,q)=>sum(a.filter(t=>(t.pay==='qris')===q));
  const R=[[['Rekap Penjualan You Need Mie',2]],[['Periode: '+pl,0]],[['Diekspor: '+new Date().toLocaleString('id-ID'),0]],[],
   [['Total pemasukan',6],[pin,7]],[['Total pengeluaran',6],[pout,7]],[['Laba bersih',6],[pin-pout,7]],[],
-  [['Pemasukan Cash',6],[cq(ins,false),7]],[['Pemasukan QRIS',6],[cq(ins,true),7]],[['Pengeluaran Cash',6],[cq(outs,false),7]],[['Pengeluaran QRIS',6],[cq(outs,true),7]],[['Modal awal',6],[sum(caps),7]],[['Perkiraan uang tunai di laci',6],[sum(caps)+cq(ins,false)-cq(outs,false),7]],[],
+  [['Pemasukan Cash',6],[cq(ins,false),7]],[['Pemasukan QRIS',6],[cq(ins,true),7]],[['Pengeluaran Cash',6],[cq(outs,false),7]],[['Pengeluaran QRIS',6],[cq(outs,true),7]],[['Modal awal',6],[sum(caps),7]],[['Setoran / ambil uang',6],[sum(wds),7]],[['Perkiraan uang tunai di laci',6],[sum(caps)+cq(ins,false)-cq(outs,false)-sum(wds),7]],[],
   [['Jumlah transaksi penjualan',6],[ins.length,6]],[['Jumlah transaksi pengeluaran',6],[outs.length,6]]];
- const day={};T.filter(t=>t.type!=='cap').forEach(t=>{const k=dn(t.ts),o=day[k]=day[k]||{n:0,i:0,o:0};o.n++;if(t.type==='in')o.i+=t.total;else o.o+=t.total});
+ const day={};T.filter(t=>t.type==='in'||t.type==='out').forEach(t=>{const k=dn(t.ts),o=day[k]=day[k]||{n:0,i:0,o:0};o.n++;if(t.type==='in')o.i+=t.total;else o.o+=t.total});
  const dk=Object.keys(day).sort((a,b)=>a-b);
  const HR=[hd(['Tanggal','Jumlah transaksi','Pemasukan','Pengeluaran','Laba']),...dk.map(k=>[[+k,4],[day[k].n,8],[day[k].i,3],[day[k].o,3],[day[k].i-day[k].o,3]])];
  if(dk.length)HR.push([['TOTAL',6],[ins.length+outs.length,6],[pin,7],[pout,7],[pin-pout,7]]);
- const TR=[hd(['Tanggal','Jam','Jenis','Pembayaran','Rincian','Total']),...T.map(t=>[[dn(t.ts),4],[tn(t.ts),5],t.type==='in'?'Pemasukan':t.type==='cap'?'Modal awal':'Pengeluaran',PY(t.pay),t.type==='in'?t.items.map(i=>i.qty+'× '+i.name).join(', '):t.type==='cap'?t.note:t.cat+' – '+t.note,[t.total,3]])];
+ const TR=[hd(['Tanggal','Jam','Jenis','Pembayaran','Rincian','Total']),...T.map(t=>[[dn(t.ts),4],[tn(t.ts),5],t.type==='in'?'Pemasukan':t.type==='cap'?'Modal awal':t.type==='wd'?'Setoran':'Pengeluaran',PY(t.pay),t.type==='in'?t.items.map(i=>i.qty+'× '+i.name).join(', '):(t.type==='cap'||t.type==='wd')?t.note:t.cat+' – '+t.note,[t.total,3]])];
  const RI=[hd(['Tanggal','Jam','Menu','Varian mie','Topping','Jumlah','Harga satuan','Subtotal','Pembayaran'])];
  ins.forEach(t=>t.items.forEach(i=>RI.push([[dn(t.ts),4],[tn(t.ts),5],i.name,i.mie||'',(i.tops||[]).join(', '),[i.qty,8],[i.price,3],[i.qty*i.price,3],PY(t.pay)])));
  const M={},P={},D={};ins.forEach(t=>t.items.forEach(i=>{if(i.mie)M[i.mie]=(M[i.mie]||0)+i.qty;(i.tops||[]).forEach(n=>P[n]=(P[n]||0)+i.qty);if(i.drink)D[i.drink]=(D[i.drink]||0)+i.qty}));
@@ -270,6 +273,7 @@ function exportXlsx(){
  }catch(e){toast('Gagal membuat file Excel')}
 }
 function versionCard(){return `<div class="card"><b>ℹ️ Versi aplikasi</b><div class="mut" style="margin:4px 0 10px">Versi ${APP_VER}</div><button style="width:100%" data-a="chk">Cek pembaruan</button></div>`}
+function drawerOf(T){const sm=a=>a.reduce((x,t)=>x+t.total,0),c=k=>T.filter(t=>t.type===k),cash=a=>a.filter(t=>t.pay!=='qris');return sm(c('cap'))+sm(cash(c('in')))-sm(cash(c('out')))-sm(c('wd'))}
 function stkCls(i){return i.ok||i.qty>0?(i.qty<=i.min?'bad':'ok'):''}
 function stockGlance(){
  const low=S.stk.filter(i=>i.ok&&i.qty<=i.min),open=ui.sg;
@@ -322,7 +326,7 @@ function render(){syncStk();
 }
 const $app=document.getElementById('app');
 $app.addEventListener('input',e=>{const t=e.target;
- if(t.id==='ca')ui.cap.amt=t.value;if(t.id==='cn')ui.cap.note=t.value;if(t.id==='rtxt')ui.rtxt=t.value;if(t.dataset.rp)fmtRp(t);if(t.id==='pl')ui.pl=t.value;if(t.dataset.so!==undefined)ui.cnt[t.dataset.so]=t.value;if(t.dataset.si!==undefined)ui.inn[t.dataset.si]=t.value;if(t.id==='sn1')ui.sn1=t.value;if(t.id==='su1')ui.su1=t.value;if(t.id==='sq1')ui.sq1=t.value;if(/^pn[0-3]$/.test(t.id))ui[t.id]=t.value;if(t.id==='en')ui.exp.note=t.value;if(t.id==='ea')ui.exp.amt=t.value;if(t.id==='nm')ui.nm=t.value;if(t.id==='np')ui.np=t.value});
+ if(t.id==='wa')ui.wd.amt=t.value;if(t.id==='wn')ui.wd.note=t.value;if(t.id==='ca')ui.cap.amt=t.value;if(t.id==='cn')ui.cap.note=t.value;if(t.id==='rtxt')ui.rtxt=t.value;if(t.dataset.rp)fmtRp(t);if(t.id==='pl')ui.pl=t.value;if(t.dataset.so!==undefined)ui.cnt[t.dataset.so]=t.value;if(t.dataset.si!==undefined)ui.inn[t.dataset.si]=t.value;if(t.id==='sn1')ui.sn1=t.value;if(t.id==='su1')ui.su1=t.value;if(t.id==='sq1')ui.sq1=t.value;if(/^pn[0-3]$/.test(t.id))ui[t.id]=t.value;if(t.id==='en')ui.exp.note=t.value;if(t.id==='ea')ui.exp.amt=t.value;if(t.id==='nm')ui.nm=t.value;if(t.id==='np')ui.np=t.value});
 $app.addEventListener('change',e=>{const t=e.target;
  if(t.id==='ec')ui.exp.cat=t.value;
  if(t.id==='nt')ui.nt=t.value;
@@ -372,6 +376,7 @@ $app.addEventListener('click',e=>{
   const ot=takeOld('in'),tot=items.reduce((x,i)=>x+i.qty*i.price,0);S.tx.push({id:Date.now(),ts:ot?ot.ts:Date.now(),type:'in',pay:ui.pay,items,total:tot,use:applyUse(items)});finishFix(ot,tot);
   save();ui.cart=[];return toast('Penjualan tersimpan ✓');
  }
+ else if(a==='savewd'){const amt=num(ui.wd.amt);if(!amt)return toast('Isi jumlah setoran dulu');const ot=takeOld('wd');S.tx.push({id:Date.now(),ts:ot?ot.ts:Date.now(),type:'wd',pay:'cash',cat:'Setoran',note:(ui.wd.note||'').trim()||'Setoran',total:amt});finishFix(ot,amt);save();ui.wd={amt:'',note:''};return toast('Setoran tersimpan ✓')}
  else if(a==='savecap'){const amt=num(ui.cap.amt);if(!amt)return toast('Isi jumlah modal dulu');const ot=takeOld('cap');S.tx.push({id:Date.now(),ts:ot?ot.ts:Date.now(),type:'cap',pay:'cash',cat:'Modal',note:(ui.cap.note||'').trim()||'Modal awal',total:amt});finishFix(ot,amt);save();ui.cap={amt:'',note:''};return toast('Modal tersimpan ✓')}
  else if(a==='saveexp'){
   const amt=num(ui.exp.amt);if(!amt)return toast('Isi jumlah dulu');
@@ -400,6 +405,7 @@ $app.addEventListener('click',e=>{
   if(!canFix(t))return toast('Koreksi ini hanya bisa dilakukan pemilik.');
   ui.fix={id:t.id,type:t.type};ui.tab='catat';
   if(t.type==='in'){ui.mode='jual';ui.cart=t.items.map(rebuild);ui.pay=t.pay}
+  else if(t.type==='wd'){ui.mode='setor';ui.wd={amt:String(t.total),note:t.note==='Setoran'?'':t.note}}
   else if(t.type==='cap'){ui.mode='modal';ui.cap={amt:String(t.total),note:t.note}}
   else{ui.mode='keluar';ui.exp={note:t.note==='-'?'':t.note,amt:String(t.total),cat:t.cat,pay:t.pay}}
   return toast('Ubah datanya, lalu simpan');
