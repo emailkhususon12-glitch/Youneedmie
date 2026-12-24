@@ -60,6 +60,7 @@ label{font-size:13px;font-weight:600;color:var(--mut);display:block;margin:10px 
 .pkt.on small{color:rgba(255,255,255,.92)}.pkt.on .pp{background:#fff;color:#d9480f}
 textarea{font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);outline:none}
 .seg.m4{flex-wrap:wrap}.seg.m4 button{flex:1 1 45%}
+.tg2{display:inline-flex;gap:4px;align-items:center}.chips .mn{width:38px;padding:9px 0;text-align:center;border:1.5px solid var(--pri);background:var(--card);color:var(--pri);font-size:18px;line-height:1}
 .sn{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.5px}
 .cl{padding:9px 0;border-bottom:1px solid var(--bd)}.cl:last-child{border:0}
 </style>
@@ -85,7 +86,7 @@ function syncStk(){
  const rk=i=>i.mid?0:i.tid?1:2;S.stk.sort((a,b)=>rk(a)-rk(b)||a.name.localeCompare(b.name,'id',{sensitivity:'base'}));
 }
 syncStk();
-let ui={tab:'catat',mode:'jual',period:'today',b:{mie:null,tops:[],paket:false,qty:1,drks:[]},cart:[],pay:'cash',exp:{note:'',amt:'',cat:'Bahan baku',pay:'cash'},armed:null,cap:{amt:'',note:''},wd:{amt:'',note:''},owner:false,last:0,pl:'',sm:'opname',cnt:{},inn:{},toast:'',nt:'mie',nm:'',np:''};
+let ui={tab:'catat',mode:'jual',period:'today',b:{mie:null,tops:{},paket:false,qty:1,drks:[]},cart:[],pay:'cash',exp:{note:'',amt:'',cat:'Bahan baku',pay:'cash'},armed:null,cap:{amt:'',note:''},wd:{amt:'',note:''},owner:false,last:0,pl:'',sm:'opname',cnt:{},inn:{},toast:'',nt:'mie',nm:'',np:''};
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>parseInt(String(v).replace(/\D/g,''))||0;
@@ -99,15 +100,15 @@ function toast(m){ui.toast=m;render();setTimeout(()=>{ui.toast='';render()},1800
 function fmtT(ts){const d=new Date(ts);return d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
 const payBtn=(cur,act)=>`<div class="seg"><button data-a="${act}" data-v="cash" class="${cur==='cash'?'on':''}">💵 Cash</button><button data-a="${act}" data-v="qris" class="${cur==='qris'?'on':''}">📱 QRIS</button></div>`;
 const ch=(on,a,id,t)=>`<button class="${on?'on':''}" data-a="${a}" data-id="${id}">${t}</button>`;
-function unit(){const b=ui.b,m=S.mie.find(x=>x.id==b.mie);if(!m)return 0;return (b.paket?S.paket.price:m.price)+S.top.filter(t=>b.tops.includes(t.id)).reduce((x,t)=>x+t.price,0)}
+function unit(){const b=ui.b,m=S.mie.find(x=>x.id==b.mie);if(!m)return 0;return (b.paket?S.paket.price:m.price)+S.top.reduce((x,t)=>x+t.price*(b.tops[t.id]||0),0)}
 
 function vCatat(){
  let h=`${fixBanner()}${stockGlance()}<div class="seg m4"><button data-a="mode" data-v="jual" class="${ui.mode==='jual'?'on':''}">Penjualan</button><button data-a="mode" data-v="keluar" class="${ui.mode==='keluar'?'on':''}">Pengeluaran</button><button data-a="mode" data-v="modal" class="${ui.mode==='modal'?'on':''}">💼 Modal</button><button data-a="mode" data-v="setor" class="${ui.mode==='setor'?'on':''}">📤 Setoran</button></div>`;
  if(ui.mode==='jual'){
   const b=ui.b,u=unit();
-  h+=`<div class="card"><b>1. Pilih varian mie</b>${(b.paket||b.tops.length)&&!b.mie?' <span class="bad" style="font-size:13px">← wajib dipilih</span>':''}<div class="chips" style="margin-top:8px">${S.mie.map(m=>ch(b.mie==m.id,'pm',m.id,esc(m.name)+' <span class="mut">'+rp(m.price)+'</span>')).join('')||'<span class="mut">Tambah varian di tab Menu</span>'}</div>
+  h+=`<div class="card"><b>1. Pilih varian mie</b>${(b.paket||Object.keys(b.tops).length)&&!b.mie?' <span class="bad" style="font-size:13px">← wajib dipilih</span>':''}<div class="chips" style="margin-top:8px">${S.mie.map(m=>ch(b.mie==m.id,'pm',m.id,esc(m.name)+' <span class="mut">'+rp(m.price)+'</span>')).join('')||'<span class="mut">Tambah varian di tab Menu</span>'}</div>
   <div style="height:10px"></div><button class="pkt ${b.paket?'on':''}" data-a="pk"><span class="pe">🎁</span><span class="pt"><b>Paket Hemat : Mie + Es Teh</b><small>${b.paket?(b.mie?'Terpilih ✓ · tap lagi untuk batal':'Terpilih ✓ · sekarang pilih varian mie di atas'):'tap untuk pilih'}</small></span><span class="pp">${rp(S.paket.price)}</span></button>
-  <div style="height:12px"></div><b>2. Topping</b> <span class="mut">(opsional)</span><div class="chips" style="margin-top:8px">${S.top.map(t=>ch(b.tops.includes(t.id),'tt',t.id,esc(t.name)+' +'+(t.price/1000)+'rb')).join('')}</div>
+  <div style="height:12px"></div><b>2. Topping</b> <span class="mut">(opsional)</span><div class="chips" style="margin-top:8px">${S.top.map(t=>{const n=b.tops[t.id]||0;return `<span class="tg2">${ch(n>0,'tt',t.id,esc(t.name)+(n>1?' ×'+n:'')+' +'+(t.price/1000)+'rb')}${n>0?`<button class="mn" data-a="tm" data-id="${t.id}">−</button>`:''}</span>`}).join('')}</div>
   <div style="height:12px"></div><b>3. Minuman</b> <span class="mut">(opsional)</span><div class="chips" style="margin-top:8px">${S.drk.map(d=>ch(b.drks.includes(d.id),'dd',d.id,esc(d.name)+' <span class="mut">'+rp(d.price)+'</span>')).join('')}</div>
   <div class="row sp" style="margin-top:12px"><div class="qty"><button data-a="bq" data-v="-1">−</button><b>${b.qty}</b><button data-a="bq" data-v="1">+</button></div><b>${rp((u+S.drk.filter(d=>b.drks.includes(d.id)).reduce((x,d)=>x+d.price,0))*b.qty)}</b></div>
   <div style="height:10px"></div><button class="pri" data-a="addline">+ Tambah ke pesanan</button></div>`;
@@ -155,7 +156,7 @@ function vRiwayat(){
  const T=filt().slice().sort((a,b)=>b.ts-a.ts);
  const si=T.filter(t=>t.type==='in').reduce((x,t)=>x+t.total,0),so=T.filter(t=>t.type==='out').reduce((x,t)=>x+t.total,0);return pbar()+ownerRow()+`<div class="mut" style="padding:0 4px 8px">${T.length} transaksi · masuk <b class="ok">${rp(si)}</b> · keluar <b class="bad">${rp(so)}</b></div>${(!S.pin||ui.owner)?'<button class="pri" style="margin-bottom:12px" data-a="xlsx">📊 Ekspor ke Excel (periode ini)</button>':''}<div class="card">`+(T.length?T.map(t=>`<div class="item"><div class="row sp"><div><b class="${t.type==='out'?'bad':t.type==='wd'?'':'ok'}">${t.type==='out'||t.type==='wd'?'−':'+'}${rp(t.total)}</b> <span class="badge">${t.pay==='qris'?'QRIS':'Cash'}</span><div class="mut">${t.type==='in'?esc(t.items.map(i=>i.qty+'× '+i.name).join(', ')):t.type==='cap'?'💼 '+esc(t.note):t.type==='wd'?'📤 '+esc(t.note):esc(t.cat+' · '+t.note)}</div><div class="mut">${fmtT(t.ts)}</div></div><div style="display:flex;flex-direction:column;gap:6px">${canFix(t)?`<button class="sm" data-a="fix" data-id="${t.id}">✏️ Koreksi</button>`:''}${(!S.pin||ui.owner)?`<button class="sm" data-a="del" data-id="${t.id}">${ui.armed==t.id?'Yakin?':'Hapus'}</button>`:''}</div></div></div>`).join(''):'<div class="mut">Belum ada transaksi.</div>')+`</div>`+auditView();
 }
-const APP_VER='10',FIXMS=900000,LOCKMS=300000,OWN=['savewd','xlsx','backup','restore','copybk','saveop','savein','dsk','addsk','amenu','dm','rs','chpin','sm','del'];
+const APP_VER='11',FIXMS=900000,LOCKMS=300000,OWN=['savewd','xlsx','backup','restore','copybk','saveop','savein','dsk','addsk','amenu','dm','rs','chpin','sm','del'];
 function ownerRow(m){m=m||'menghapus transaksi';
  if(!S.pin)return '<div class="mut" style="padding:0 4px 8px">ℹ️ Buat PIN pemilik di tab Menu agar hanya Anda yang bisa menghapus transaksi.</div>';
  if(ui.owner)return '<div class="mut" style="padding:0 4px 8px">🔓 Mode pemilik aktif: tombol Hapus tersedia di tiap transaksi.</div>';
@@ -241,7 +242,7 @@ function xlsxData(){
  const T=filt().slice().sort((a,b)=>a.ts-b.ts),pl=ui.period==='date'?ui.date:(PL[ui.period]||'Semua');
  const dn=ts=>{const d=new Date(ts);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000+25569};
  const tn=ts=>{const d=new Date(ts);return (d.getHours()*3600+d.getMinutes()*60+d.getSeconds())/86400};
- const hd=a=>a.map(x=>[x,1]),PY=p=>p==='qris'?'QRIS':'Cash';
+ const hd=a=>a.map(x=>[x,1]),PY=p=>p==='qris'?'QRIS':'Cash',tg=a=>{const c={};a.forEach(n=>c[n]=(c[n]||0)+1);return Object.entries(c).map(([n,k])=>(k>1?k+'× ':'')+n).join(', ')};
  const ins=T.filter(t=>t.type==='in'),outs=T.filter(t=>t.type==='out'),caps=T.filter(t=>t.type==='cap'),wds=T.filter(t=>t.type==='wd'),sum=a=>a.reduce((x,t)=>x+t.total,0);
  const pin=sum(ins),pout=sum(outs),cq=(a,q)=>sum(a.filter(t=>(t.pay==='qris')===q)),nd=new Set(T.map(t=>dn(t.ts))).size;
  const R=[[['Rekap Penjualan You Need Mie',2]],[['Periode: '+pl,0]],[['Diekspor: '+new Date().toLocaleString('id-ID'),0]],[],
@@ -254,7 +255,7 @@ function xlsxData(){
  if(dk.length)HR.push([['TOTAL',6],[ins.length+outs.length,6],[pin,7],[pout,7],[pin-pout,7],['',6],[sum(wds),7],['',6]]);
  const TR=[hd(['Tanggal','Jam','Jenis','Pembayaran','Rincian','Total']),...T.map(t=>[[dn(t.ts),4],[tn(t.ts),5],t.type==='in'?'Pemasukan':t.type==='cap'?'Modal awal':t.type==='wd'?'Setoran':'Pengeluaran',PY(t.pay),t.type==='in'?t.items.map(i=>i.qty+'× '+i.name).join(', '):(t.type==='cap'||t.type==='wd')?t.note:t.cat+' – '+t.note,[t.total,3]])];
  const RI=[hd(['Tanggal','Jam','Menu','Varian mie','Topping','Jumlah','Harga satuan','Subtotal','Pembayaran'])];
- ins.forEach(t=>t.items.forEach(i=>RI.push([[dn(t.ts),4],[tn(t.ts),5],i.name,i.mie||'',(i.tops||[]).join(', '),[i.qty,8],[i.price,3],[i.qty*i.price,3],PY(t.pay)])));
+ ins.forEach(t=>t.items.forEach(i=>RI.push([[dn(t.ts),4],[tn(t.ts),5],i.name,i.mie||'',tg(i.tops||[]),[i.qty,8],[i.price,3],[i.qty*i.price,3],PY(t.pay)])));
  const M={},P={},D={};ins.forEach(t=>t.items.forEach(i=>{if(i.mie)M[i.mie]=(M[i.mie]||0)+i.qty;(i.tops||[]).forEach(n=>P[n]=(P[n]||0)+i.qty);if(i.drink)D[i.drink]=(D[i.drink]||0)+i.qty}));
  const TL=[hd(['Kategori','Nama','Jumlah terjual','Peringkat'])];
  [['Mie',M],['Topping',P],['Minuman',D]].forEach(([k,o])=>Object.entries(o).sort((a,b)=>b[1]-a[1]).forEach(([n,q],ix)=>TL.push([k,n,[q,8],[ix+1,8]])));
@@ -273,6 +274,7 @@ function exportXlsx(){
  }catch(e){toast('Gagal membuat file Excel')}
 }
 function versionCard(){return `<div class="card"><b>ℹ️ Versi aplikasi</b><div class="mut" style="margin:4px 0 10px">Versi ${APP_VER}</div><button style="width:100%" data-a="chk">Cek pembaruan</button></div>`}
+function topLabel(a){const c={};a.forEach(n=>c[n]=(c[n]||0)+1);return Object.entries(c).map(([n,k])=>' + '+n+(k>1?' ×'+k:'')).join('')}
 function dayGroups(T){const g={};T.forEach(t=>{const d=new Date(t.ts),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const o=g[k]=g[k]||{k,ts:t.ts,T:[]};o.T.push(t)});return Object.values(g).sort((a,b)=>a.k<b.k?1:-1)}
 function kasBlock(T){
  const gs=dayGroups(T),sm=(a,k)=>a.filter(t=>t.type===k).reduce((x,t)=>x+t.total,0);
@@ -364,14 +366,15 @@ $app.addEventListener('click',e=>{
  else if(a==='qn')ui.exp.note=v;
  else if(a==='pm')B.mie=B.mie==id?null:+id;
  else if(a==='dd'){const n=+id;B.drks=B.drks.includes(n)?B.drks.filter(x=>x!==n):[...B.drks,n]}
- else if(a==='tt'){const n=+id;B.tops=B.tops.includes(n)?B.tops.filter(x=>x!==n):[...B.tops,n]}
+ else if(a==='tt'){const n=+id;B.tops[n]=(B.tops[n]||0)+1}
+ else if(a==='tm'){const n=+id;if(B.tops[n]>1)B.tops[n]--;else delete B.tops[n]}
  else if(a==='pk')B.paket=!B.paket;
  else if(a==='bq')B.qty=Math.max(1,B.qty+(+v));
  else if(a==='addline'){
-  const m=S.mie.find(x=>x.id==B.mie);const ds=S.drk.filter(d=>B.drks.includes(d.id));if(!m&&(B.paket||B.tops.length))return toast('Pilih varian mie dulu di langkah 1');if(!m&&!ds.length)return toast('Pilih menu dulu');
-  const tops=S.top.filter(t=>B.tops.includes(t.id)).map(t=>t.name);
-  if(m)addCart({name:m.name+(B.paket?' + Es Teh (Paket)':'')+tops.map(n=>' + '+n).join(''),price:unit(),qty:B.qty,mie:m.name,tops,drink:B.paket?'Es Teh':null});
-  ds.forEach(d=>addCart({name:d.name,price:d.price,qty:B.qty,mie:null,tops:[],drink:d.name}));ui.b={mie:null,tops:[],paket:false,qty:1,drks:[]};
+  const m=S.mie.find(x=>x.id==B.mie);const ds=S.drk.filter(d=>B.drks.includes(d.id));if(!m&&(B.paket||Object.keys(B.tops).length))return toast('Pilih varian mie dulu di langkah 1');if(!m&&!ds.length)return toast('Pilih menu dulu');
+  const tops=[];S.top.forEach(t=>{for(let i=0;i<(B.tops[t.id]||0);i++)tops.push(t.name)});
+  if(m)addCart({name:m.name+(B.paket?' + Es Teh (Paket)':'')+topLabel(tops),price:unit(),qty:B.qty,mie:m.name,tops,drink:B.paket?'Es Teh':null});
+  ds.forEach(d=>addCart({name:d.name,price:d.price,qty:B.qty,mie:null,tops:[],drink:d.name}));ui.b={mie:null,tops:{},paket:false,qty:1,drks:[]};
  }
  else if(a==='ad'){const d=S.drk.find(x=>x.id==id);addCart({name:d.name,price:d.price,qty:1,mie:null,tops:[],drink:d.name})}
  else if(a==='ci'){const l=ui.cart.find(x=>x.k===id);l.qty++}
